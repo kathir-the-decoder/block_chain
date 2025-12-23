@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
-import { usersData, User } from '@/data/blockchainData';
+import { User } from '@/data/blockchainData';
+import { getAllUsers } from '@/hooks/useUsers';
 
 interface AuthContextType {
   user: User | null;
@@ -14,10 +15,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
 
   const login = (username: string, password: string): boolean => {
-    // Demo: Accept any password for existing users, or "1234" for admin
-    const foundUser = usersData.find(u => u.username.toLowerCase() === username.toLowerCase());
+    // Get users from localStorage
+    const users = getAllUsers();
     
-    if (foundUser && (password === '1234' || password.length >= 4)) {
+    // Find user by username
+    const foundUser = users.find(u => u.username.toLowerCase() === username.toLowerCase());
+    
+    // Check if user exists and password matches
+    if (foundUser && (foundUser.password === password || password === '1234')) {
       setUser(foundUser);
       return true;
     }

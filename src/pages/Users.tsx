@@ -1,5 +1,6 @@
 import { Sidebar } from '@/components/Sidebar';
-import { usersData as initialUsersData, User } from '@/data/blockchainData';
+import { User } from '@/data/blockchainData';
+import { useUsers } from '@/hooks/useUsers';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { 
@@ -13,7 +14,8 @@ import {
   Activity,
   Trash2,
   Edit,
-  X
+  X,
+  Lock
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
@@ -41,12 +43,12 @@ import {
 import { useToast } from '@/hooks/use-toast';
 
 const Users = () => {
-  const [users, setUsers] = useState<User[]>(initialUsersData);
+  const { users, addUser, removeUser } = useUsers();
   const [searchTerm, setSearchTerm] = useState('');
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
-  const [newUser, setNewUser] = useState({ username: '', role: 'viewer' as User['role'] });
+  const [newUser, setNewUser] = useState({ username: '', password: '', role: 'viewer' as User['role'] });
   const { toast } = useToast();
 
   const filteredUsers = users.filter(user =>
@@ -58,6 +60,24 @@ const Users = () => {
       toast({
         title: "Error",
         description: "Username is required",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!newUser.password.trim()) {
+      toast({
+        title: "Error",
+        description: "Password is required",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (newUser.password.length < 4) {
+      toast({
+        title: "Error",
+        description: "Password must be at least 4 characters",
         variant: "destructive",
       });
       return;
@@ -75,11 +95,12 @@ const Users = () => {
     const user: User = {
       username: newUser.username.trim(),
       role: newUser.role,
-      login_count: 0
+      login_count: 0,
+      password: newUser.password
     };
 
-    setUsers([...users, user]);
-    setNewUser({ username: '', role: 'viewer' });
+    addUser(user);
+    setNewUser({ username: '', password: '', role: 'viewer' });
     setIsAddDialogOpen(false);
     
     toast({
@@ -91,7 +112,7 @@ const Users = () => {
   const handleDeleteUser = () => {
     if (!selectedUser) return;
 
-    setUsers(users.filter(u => u.username !== selectedUser.username));
+    removeUser(selectedUser.username);
     setIsDeleteDialogOpen(false);
     
     toast({
@@ -329,6 +350,19 @@ const Users = () => {
                 value={newUser.username}
                 onChange={(e) => setNewUser({ ...newUser, username: e.target.value })}
               />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Password</label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  type="password"
+                  placeholder="Enter password"
+                  value={newUser.password}
+                  onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
+                  className="pl-10"
+                />
+              </div>
             </div>
             <div className="space-y-2">
               <label className="text-sm font-medium">Role</label>

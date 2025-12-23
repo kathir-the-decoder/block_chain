@@ -34,6 +34,7 @@ export interface User {
   username: string;
   role: 'admin' | 'uploader' | 'viewer';
   login_count?: number;
+  password?: string;
 }
 
 export const blockchainData: Block[] = [
@@ -159,12 +160,12 @@ export const blockchainData: Block[] = [
 ];
 
 export const usersData: User[] = [
-  { username: "admin", role: "admin", login_count: 42 },
-  { username: "dhivya", role: "admin" },
-  { username: "irsath", role: "admin", login_count: 1 },
-  { username: "kathir", role: "viewer", login_count: 12 },
-  { username: "akshyaa", role: "uploader", login_count: 7 },
-  { username: "akshayaa", role: "viewer", login_count: 2 }
+  { username: "admin", role: "admin", login_count: 42, password: "1234" },
+  { username: "dhivya", role: "admin", password: "1234" },
+  { username: "irsath", role: "admin", login_count: 1, password: "1234" },
+  { username: "kathir", role: "viewer", login_count: 12, password: "1234" },
+  { username: "akshyaa", role: "uploader", login_count: 7, password: "1234" },
+  { username: "akshayaa", role: "viewer", login_count: 2, password: "1234" }
 ];
 
 export const getBlockchainStats = () => {
